@@ -4,7 +4,6 @@ import local.filmoteka.dao.Film;
 import local.filmoteka.dao.Link;
 import local.filmoteka.repositories.FilmRepository;
 import local.filmoteka.repositories.LinkRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,7 +21,6 @@ public class LinkController
 
     private final LinkRepository linkRepository;
 
-    @Autowired
     public LinkController(FilmRepository filmRepository, LinkRepository linkRepository)
     {
         this.filmRepository = filmRepository;

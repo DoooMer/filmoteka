@@ -4,15 +4,14 @@ import local.filmoteka.dao.Film;
 import local.filmoteka.dao.Rent;
 import local.filmoteka.repositories.FilmRepository;
 import local.filmoteka.repositories.RentRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+@RequestMapping("/film")
 @Controller
 public class RentController
 {
@@ -20,14 +19,13 @@ public class RentController
 
     private final RentRepository rentRepository;
 
-    @Autowired
     public RentController(FilmRepository filmRepository, RentRepository rentRepository)
     {
         this.filmRepository = filmRepository;
         this.rentRepository = rentRepository;
     }
 
-    @GetMapping("/film/{id}/rent")
+    @GetMapping("/{id}/rent")
     public String view(@PathVariable Integer id, Model model)
     {
         Film film = filmRepository.findById(id)
@@ -44,7 +42,7 @@ public class RentController
         return "rent/add";
     }
 
-    @PostMapping("/film/{film_id}/rent")
+    @PostMapping("/{film_id}/rent")
     public String create(@PathVariable("film_id") Integer id, @ModelAttribute Rent rent, BindingResult result)
     {
         Film film = filmRepository.findById(id)
@@ -66,7 +64,7 @@ public class RentController
         return "redirect:/film/" + id;
     }
 
-    @GetMapping("/film/{film_id}/rent/back")
+    @GetMapping("/{film_id}/rent/back")
     public String back(@PathVariable("film_id") Integer id)
     {
         Film film = filmRepository.findById(id)

@@ -2,7 +2,6 @@ package local.filmoteka.controllers;
 
 import local.filmoteka.dao.Film;
 import local.filmoteka.repositories.FilmRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,7 +20,6 @@ public class DiskController
 {
     private final FilmRepository filmRepository;
 
-    @Autowired
     public DiskController(FilmRepository filmRepository)
     {
         this.filmRepository = filmRepository;

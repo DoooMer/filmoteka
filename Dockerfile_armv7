@@ -1,5 +1,9 @@
-FROM arm32v7/adoptopenjdk:15-jre
+FROM eclipse-temurin:25-jre
 
-COPY /target/filmoteka-1.1.1.jar /usr/src/app/filmoteka.jar
+COPY /target/*.jar /usr/src/app/filmoteka.jar
+
 WORKDIR /usr/src/app
-CMD ["java", "-jar", "filmoteka.jar"]
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "-Dspring.jpa.hibernate.ddl-auto=verify", "filmoteka.jar"]

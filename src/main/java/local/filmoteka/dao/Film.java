@@ -2,7 +2,7 @@ package local.filmoteka.dao;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Set;
 
 @Entity
