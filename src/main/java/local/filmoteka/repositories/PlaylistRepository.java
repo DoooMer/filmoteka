@@ -1,10 +1,10 @@
 package local.filmoteka.repositories;
 
-import local.filmoteka.dao.Link;
+import local.filmoteka.dao.Playlist;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface LinkRepository extends JpaRepository<Link, Integer>
+public interface PlaylistRepository extends JpaRepository<Playlist, Integer>
 {
 }

@@ -1,39 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
+<html lang="ru" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="https://www.thymeleaf.org">
 <head>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link type="text/css" rel="stylesheet" href="/static/css/materialize.min.css" th:href="@{~/css/materialize.min.css}" media="screen,projection"/>
+    <link type="text/css" rel="stylesheet" th:href="@{~/css/style.css}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta charset="UTF-8">
-    <title>Filmoteka</title>
+    <title layout:title-pattern="$CONTENT_TITLE - $LAYOUT_TITLE">Filmoteka</title>
 </head>
 <body>
-    <nav>
-        <div class="nav-wrapper">
-            <ul>
+<div class="app-shell">
+    <aside class="app-sidebar">
+        <ul class="app-menu">
+            <li>
+                <a th:href="@{~/}"
+                   class="tooltipped"
+                   data-position="right"
+                   data-delay="50"
+                   data-tooltip="Фильмы"
+                   title="Фильмы"
+                   th:classappend="${activeMenu} == 'films' ? 'active' : ''">
+                    <i class="material-icons">movie</i>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/film/add}"
+                   class="tooltipped"
+                   data-position="right"
+                   data-delay="50"
+                   data-tooltip="Добавить фильм"
+                   title="Добавить фильм"
+                   th:classappend="${activeMenu} == 'add' ? 'active' : ''">
+                    <i class="material-icons">add</i>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{~/search}"
+                   class="tooltipped"
+                   data-position="right"
+                   data-delay="50"
+                   data-tooltip="Поиск"
+                   title="Поиск"
+                   th:classappend="${activeMenu} == 'search' ? 'active' : ''">
+                    <i class="material-icons">search</i>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{~/lists}"
+                   class="tooltipped"
+                   data-position="right"
+                   data-delay="50"
+                   data-tooltip="Списки"
+                   title="Списки"
+                   th:classappend="${activeMenu} == 'lists' ? 'active' : ''">
+                    <i class="material-icons">star</i>
+                </a>
+            </li>
+        </ul>
+    </aside>
+    <div class="app-main">
+        <div class="app-topbar">
+            <ul class="app-breadcrumbs">
                 <li>
-                    <a th:href="@{~/}" title="Все фильмы">
-                        <i class="material-icons">list</i>
-                    </a>
+                    <a th:href="@{~/}">Главная</a>
                 </li>
-<!--                <li>-->
-<!--                    <a href="#" onclick="disableRootContainer()" title="">.-->
-<!--                    </a>-->
-<!--                </li>-->
+                <li th:each="crumb, iter : ${breadcrumbs}">
+                    <i class="material-icons sep">chevron_right</i>
+                    <a th:if="${!iter.last}" th:href="${crumb.url}" th:text="${crumb.title}">Раздел</a>
+                    <span th:if="${iter.last}" class="current" th:text="${crumb.title}">Текущая</span>
+                </li>
             </ul>
-            <form action="#" th:action="@{~/}" method="get">
-                <div class="input-field right">
-                    <input id="search" type="search" name="search" required title="Поиск фильмов">
-                    <label class="label-icon" for="search"><i class="material-icons">search</i></label>
-                    <i class="material-icons">close</i>
-                </div>
-            </form>
         </div>
-    </nav>
-    <div layout:fragment="content" class="" id="root"></div>
-    <div class="grey-text text-lighten-3 right">&copy; 2021</div>
-    <script type="text/javascript" src="/static/js/materialize.min.js" th:src="@{~/js/materialize.min.js}"></script>
-    <script type="text/javascript" src="/static/js/app.js" th:src="@{~/js/app.js}"></script>
-    <th:block layout:fragment="javascript"></th:block>
+        <main class="app-content">
+            <div layout:fragment="content"></div>
+        </main>
+        <div class="app-footer">&copy; 2021 - 2027</div>
+    </div>
+</div>
+<script type="text/javascript" src="/static/js/materialize.min.js" th:src="@{~/js/materialize.min.js}"></script>
+<script type="text/javascript" src="/static/js/app.js" th:src="@{~/js/app.js}"></script>
+<th:block layout:fragment="javascript"></th:block>
 </body>
 </html>

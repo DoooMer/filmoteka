@@ -14,17 +14,17 @@
                             <input id="title" type="text" th:field="*{title}" required>
                             <label for="title">Название</label>
                         </div>
+                        <div class="input-field col s12">
+                            <input id="title_origin" type="text" th:field="*{titleOrigin}">
+                            <label for="title_origin">Оригинальное название</label>
+                        </div>
                         <div class="input-field col s6">
-                            <input id="disk_number" type="number" th:field="*{diskNumber}" required>
+                            <input id="disk_number" name="diskNumber" type="number">
                             <label for="disk_number">№ диска</label>
                         </div>
                         <div class="input-field col s6">
-                            <input id="year" type="number" th:field="*{year}">
-                            <label for="year">Год</label>
-                        </div>
-                        <div class="input-field col s12">
-                            <input id="cover_image_link" type="text" th:field="*{coverImageLink}">
-                            <label for="genre">Обложка</label>
+                            <input id="release_year" type="number" th:field="*{releaseYear}">
+                            <label for="release_year">Год</label>
                         </div>
                         <div class="input-field col s12">
                             <textarea id="genre" th:field="*{genre}" class="materialize-textarea"></textarea>
@@ -35,8 +35,12 @@
                             <label for="director">Режиссер</label>
                         </div>
                         <div class="input-field col s12">
-                            <textarea id="role" th:field="*{role}" class="materialize-textarea"></textarea>
-                            <label for="role">В ролях</label>
+                            <textarea id="actors" th:field="*{actors}" class="materialize-textarea"></textarea>
+                            <label for="actors">В ролях</label>
+                        </div>
+                        <div class="input-field col s12">
+                            <input id="cover_image_url" type="text" th:field="*{coverImageUrl}">
+                            <label for="cover_image_url">Обложка</label>
                         </div>
                     </div>
                     <div class="row">

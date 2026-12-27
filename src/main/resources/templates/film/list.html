@@ -6,11 +6,6 @@
 </head>
 <body>
     <div layout:fragment="content">
-        <div class="fixed-action-btn">
-            <a class="btn-floating btn-large modal-trigger waves-effect waves-light" th:href="@{/film/add}">
-                <i class="large material-icons">add</i>
-            </a>
-        </div>
         <div class="row">
             <div th:if="${search.length()>0}" class="col s12">
                 <p class="flow-text">Поиск по "<span th:text="${search}"></span>"</p>
@@ -19,9 +14,7 @@
                 <table class="striped">
                     <thead>
                         <tr>
-<!--                            <th>#</th>-->
                             <th>Диск</th>
-                            <th class="hide-on-med-and-down">Обложка</th>
                             <th>Название</th>
                             <th>Год</th>
                             <th class="hide-on-med-and-down">Жанр</th>
@@ -32,29 +25,25 @@
                     </thead>
                     <tbody>
                         <tr th:each="film : ${films}">
-<!--                            <td th:text="${film.getId()}"></td>-->
                             <td>
-                                <a th:href="@{~/disk/{disk}(disk=${film.getDiskNumber()})}" th:text="${film.getDiskNumber()}">0</a>
-                            </td>
-                            <td class="hide-on-med-and-down">
-                                <a th:href="@{~/film/{id}(id=${film.getId()})}">
-                                    <img th:src="${film.getCoverImageLink()}" style="max-height: 150px;" src="#"/>
-                                </a>
+                                <span th:each="disk, iter : ${film.disks}">
+                                    <a th:href="@{/disk/{disk}(disk=${disk.number})}" th:text="${disk.number}">0</a>
+                                    <span th:if="${!iter.last}">, </span>
+                                </span>
                             </td>
                             <td>
                                 <a th:href="@{~/film/{id}(id=${film.getId()})}" th:text="${film.getTitle()}"></a>
+                                <span th:if="${film.titleOrigin != null and !film.titleOrigin.isEmpty()}"
+                                      th:text="'(' + ${film.titleOrigin} + ')'"></span>
                             </td>
-                            <td th:text="${film.getYear()}"></td>
+                            <td th:text="${film.getReleaseYear()}"></td>
                             <td th:utext="${#strings.replace(film.getGenre(), '&#10;','&lt;br&gt;')}" class="hide-on-med-and-down"></td>
                             <td th:utext="${#strings.replace(film.getDirector(), '&#10;','&lt;br&gt;')}" class="hide-on-med-and-down"></td>
-                            <td th:utext="${#strings.replace(film.getRole(), '&#10;', '&lt;br&gt;')}" class="hide-on-med-and-down"></td>
+                            <td th:utext="${#strings.replace(film.getActors(), '&#10;', '&lt;br&gt;')}" class="hide-on-med-and-down"></td>
                             <td class="right-align" style="min-width: 60px;">
                                 <a th:href="@{/film/{id}/edit(id=${film.id})}" class="btn-small btn-flat" title="Редактировать">
                                     <i class="material-icons">edit</i>
                                 </a>
-<!--                                <a th:href="@{/film/{id}/delete(id=${film.id})}" class="btn-small red" title="Удалить">-->
-<!--                                    <i class="material-icons">delete</i>-->
-<!--                                </a>-->
                             </td>
                         </tr>
                     </tbody>

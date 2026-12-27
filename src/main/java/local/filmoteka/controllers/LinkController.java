@@ -1,9 +1,9 @@
 package local.filmoteka.controllers;
 
 import local.filmoteka.dao.Film;
-import local.filmoteka.dao.Link;
+import local.filmoteka.dao.FilmLink;
+import local.filmoteka.repositories.FilmLinkRepository;
 import local.filmoteka.repositories.FilmRepository;
-import local.filmoteka.repositories.LinkRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,9 +19,9 @@ public class LinkController
 {
     private final FilmRepository filmRepository;
 
-    private final LinkRepository linkRepository;
+    private final FilmLinkRepository linkRepository;
 
-    public LinkController(FilmRepository filmRepository, LinkRepository linkRepository)
+    public LinkController(FilmRepository filmRepository, FilmLinkRepository linkRepository)
     {
         this.filmRepository = filmRepository;
         this.linkRepository = linkRepository;
@@ -34,13 +34,13 @@ public class LinkController
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film #" + id + " not found"));
 
         model.addAttribute("film", film);
-        model.addAttribute("link", new Link());
+        model.addAttribute("link", new FilmLink());
 
         return "link/add";
     }
 
     @PostMapping("/film/{film_id}/links/create")
-    public String create(@PathVariable("film_id") Integer id, @ModelAttribute Link link, BindingResult result)
+    public String create(@PathVariable("film_id") Integer id, @ModelAttribute FilmLink link, BindingResult result)
     {
         Film film = filmRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film #" + id + " not found"));
@@ -57,23 +57,29 @@ public class LinkController
     }
 
     @GetMapping("/links/{id}/edit")
-    public String edit(Link link, Model model)
+    public String edit(@PathVariable Integer id, Model model)
     {
+        FilmLink link = linkRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Link #" + id + " not found"));
         model.addAttribute("link", link);
 
         return "link/edit";
     }
 
     @PostMapping("/links/{id}/update")
-    public String update(@PathVariable Integer id, @ModelAttribute Link link, BindingResult result)
+    public String update(@PathVariable Integer id, @ModelAttribute FilmLink link, BindingResult result)
     {
         if (result.hasErrors()) {
             link.setId(id);
             return "link/edit";
         }
 
-        linkRepository.save(link);
+        FilmLink existing = linkRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Link #" + id + " not found"));
+        existing.setTitle(link.getTitle());
+        existing.setLink(link.getLink());
+        linkRepository.save(existing);
 
-        return "redirect:/film/" + link.getFilm().getId();
+        return "redirect:/film/" + existing.getFilm().getId();
     }
 }

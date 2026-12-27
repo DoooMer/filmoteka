@@ -6,4 +6,4 @@ WORKDIR /usr/src/app
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "-Dspring.jpa.hibernate.ddl-auto=verify", "filmoteka.jar"]
+ENTRYPOINT ["java", "-jar", "-Dspring.jpa.hibernate.ddl-auto=validate", "filmoteka.jar"]

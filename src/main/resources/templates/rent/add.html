@@ -12,8 +12,8 @@
                 <form th:action="@{/film/{id}/rent(id=${film.id})}" action="#" th:object="${rent}" method="post">
                     <div class="row">
                         <div class="input-field col s12">
-                            <input id="name" type="text" th:field="*{name}" required>
-                            <label for="name">Кому</label>
+                            <input id="whom" type="text" th:field="*{whom}" required>
+                            <label for="whom">Кому</label>
                         </div>
                     </div>
                     <div class="row">

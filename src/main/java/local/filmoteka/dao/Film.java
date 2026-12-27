@@ -1,64 +1,51 @@
 package local.filmoteka.dao;
 
-import lombok.*;
-
 import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
+
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "Films")
+@Table(name = "films")
+@SQLRestriction("deleted_at is null")
 @NoArgsConstructor
 @AllArgsConstructor
-public class Film
+@Getter
+@Setter
+public class Film extends Auditable
 {
     @Id
-    @GeneratedValue
-    @Getter
-    @Setter
-    private int id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-    @Column(name = "disk_number")
-    @Getter
-    @Setter
-    private int diskNumber;
-
-    @Column
-    @Getter
-    @Setter
+    @Column(nullable = false)
     private String title;
 
-    @Column
-    @Getter
-    @Setter
-    private int year;
+    @Column(name = "title_origin")
+    private String titleOrigin;
 
-    @Column
-    @Getter
-    @Setter
+    @Column(name = "release_year")
+    private Integer releaseYear;
+
     private String genre;
 
-    @Column
-    @Getter
-    @Setter
     private String director;
 
-    @Column
-    @Getter
-    @Setter
-    private String role;
+    @Lob
+    private String actors;
 
-    @Column(name = "cover_image_link")
-    @Getter
-    @Setter
-    private String coverImageLink;
+    @Column(name = "cover_image_url")
+    private String coverImageUrl;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "film", fetch = FetchType.LAZY)
-    @Getter
-    @Setter
-    private Set<Link> links;
+    private Set<FilmDisk> disks = new HashSet<>();
 
-    @OneToOne(mappedBy = "film")
-    @Getter
-    @Setter
-    private Rent rent;
+    @OneToMany(mappedBy = "film", fetch = FetchType.LAZY)
+    private Set<FilmLink> links = new HashSet<>();
 }
