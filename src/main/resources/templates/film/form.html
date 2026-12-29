@@ -27,8 +27,9 @@
                         <label for="release_year" th:classappend="${film.releaseYear != null} ? 'active' : ''">Год выхода</label>
                     </div>
                     <div class="input-field col s6">
-                        <input id="disk_numbers" type="text" name="diskNumbers" th:value="${diskNumbers}" placeholder="Например: 1, 2, 5">
-                        <label for="disk_numbers" th:classappend="${diskNumbers != null and !diskNumbers.isEmpty()} ? 'active' : ''">Номера дисков <span class="required-note">(через запятую)</span></label>
+                        <input id="disk_numbers" type="text" name="diskNumbers" th:value="${diskNumbers}" placeholder="Например: 1, 2, 5" aria-describedby="disk_numbers_hint">
+                        <label for="disk_numbers" th:classappend="${diskNumbers != null and !diskNumbers.isEmpty()} ? 'active' : ''">Номера дисков</label>
+                        <span id="disk_numbers_hint" class="helper-text">через запятую</span>
                     </div>
                     <div class="input-field col s12">
                         <textarea id="genre" th:field="*{genre}" class="materialize-textarea"></textarea>

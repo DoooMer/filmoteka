@@ -274,6 +274,10 @@ table a {
 .input-field textarea + label {
     color: var(--muted);
 }
+.input-field .helper-text {
+    font-size: 13px;
+    color: var(--muted);
+}
 .required-mark {
     color: var(--danger);
     margin-left: 3px;

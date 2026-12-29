@@ -16,16 +16,16 @@
                     <i class="material-icons">more_vert</i>
                 </button>
                 <ul id="film-actions-dropdown" class="dropdown-content film-actions-dropdown">
-                    <li th:unless="${rent}">
-                        <a th:href="@{/film/{id}/rent(id=${film.id})}">
-                            <i class="material-icons">redo</i>Отдать
-                        </a>
-                    </li>
-                    <li th:if="${rent}" >
-                        <a th:href="@{/film/{id}/rent/back(id=${film.id})}">
-                            <i class="material-icons">undo</i>Вернуть
-                        </a>
-                    </li>
+<!--                    <li th:unless="${rent}">-->
+<!--                        <a th:href="@{/film/{id}/rent(id=${film.id})}">-->
+<!--                            <i class="material-icons">redo</i>Отдать-->
+<!--                        </a>-->
+<!--                    </li>-->
+<!--                    <li th:if="${rent}" >-->
+<!--                        <a th:href="@{/film/{id}/rent/back(id=${film.id})}">-->
+<!--                            <i class="material-icons">undo</i>Вернуть-->
+<!--                        </a>-->
+<!--                    </li>-->
                     <li>
                         <a th:href="@{/film/{id}/edit(id=${film.id})}">
                             <i class="material-icons">edit</i>Редактировать
@@ -50,16 +50,16 @@
                     Сейчас у <strong th:text="${rent.whom}"></strong>
                 </div>
                 <dl class="page-meta">
-                    <div>
+                    <div th:if="${film.getReleaseYear() != null and film.getReleaseYear() != 0}">
                         <dt>Год выхода</dt>
                         <dd th:text="${film.getReleaseYear()}"></dd>
                     </div>
-                    <div>
+                    <div th:if="${film.getTitleOrigin() != null and !film.getTitleOrigin().isEmpty()}">
                         <dt>Оригинальное название</dt>
                         <dd th:text="${film.titleOrigin}"></dd>
                     </div>
-                    <div>
-                        <dt>Диски</dt>
+                    <div th:if="${!film.disks.isEmpty()}">
+                        <dt>На дисках</dt>
                         <dd>
                             <a th:each="disk : ${film.disks}"
                                th:href="@{/?disk={disk}(disk=${disk.number})}"
