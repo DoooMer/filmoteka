@@ -28,7 +28,7 @@ public class SearchController {
     public String search(@RequestParam Optional<String> search, @RequestParam Optional<Integer> page, Model model) {
         final String query = search.orElse("").trim();
         final int currentPage = page.orElse(1);
-        PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title").ascending());
+        PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title", "id").ascending());
 
         Page<Film> filmsList;
         if (!query.isEmpty()) {

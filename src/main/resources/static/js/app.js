@@ -278,6 +278,186 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+    const more = document.querySelector('[data-film-list-more]');
+    const list = document.querySelector('.film-cards');
+    const nextLink = more && more.querySelector('[data-film-list-next]');
+    if (!more || !list || !nextLink || typeof fetch !== 'function' || typeof DOMParser !== 'function') {
+        return;
+    }
+
+    const statusEl = more.querySelector('[data-film-list-status]');
+    const storageKey = 'filmListState:' + window.location.pathname + window.location.search;
+    const preloadMargin = 1000;
+    const loadedUrls = [];
+    const shownCards = new Set();
+    list.querySelectorAll('.film-card[data-card-href]').forEach(function (card) {
+        shownCards.add(card.getAttribute('data-card-href'));
+    });
+
+    let nextUrl = nextLink.getAttribute('href');
+    let loading = false;
+    let failed = false;
+    let observer = null;
+
+    async function fetchPage(url) {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: { Accept: 'text/html' },
+            credentials: 'same-origin'
+        });
+        if (!response.ok) {
+            throw new Error('Failed to load films: ' + response.status);
+        }
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (!doc.querySelector('.page-block')) {
+            throw new Error('Unexpected response');
+        }
+        return doc;
+    }
+
+    function appendPage(url, doc) {
+        const fragment = document.createDocumentFragment();
+        let firstCard = null;
+        doc.querySelectorAll('.film-cards .film-card').forEach(function (card) {
+            const href = card.getAttribute('data-card-href');
+            if (href && shownCards.has(href)) {
+                return;
+            }
+            shownCards.add(href);
+            const node = document.importNode(card, true);
+            firstCard = firstCard || node;
+            fragment.appendChild(node);
+        });
+        list.appendChild(fragment);
+        loadedUrls.push(url);
+
+        const following = doc.querySelector('[data-film-list-next]');
+        nextUrl = following ? following.getAttribute('href') : null;
+        if (nextUrl) {
+            nextLink.setAttribute('href', nextUrl);
+        }
+        return firstCard;
+    }
+
+    function setState(isLoading, isFailed) {
+        loading = isLoading;
+        failed = isFailed;
+        more.classList.toggle('has-error', isFailed);
+        list.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+        statusEl.textContent = isLoading
+            ? 'Загрузка…'
+            : (isFailed ? 'Не удалось загрузить фильмы.' : '');
+        nextLink.textContent = isFailed ? 'Повторить' : 'Показать ещё';
+        nextLink.hidden = isLoading;
+        more.hidden = !nextUrl;
+    }
+
+    function watch() {
+        if (!nextUrl || failed) {
+            return;
+        }
+        if (observer) {
+            // Повторная подписка заново проверяет, виден ли конец списка.
+            observer.unobserve(more);
+            observer.observe(more);
+        } else if (more.getBoundingClientRect().top < window.innerHeight + preloadMargin) {
+            loadNext();
+        }
+    }
+
+    async function loadNext() {
+        if (loading || !nextUrl) {
+            return;
+        }
+        const url = nextUrl;
+        const hadFocus = document.activeElement === nextLink;
+        setState(true, false);
+        try {
+            const firstCard = appendPage(url, await fetchPage(url));
+            setState(false, false);
+            const target = firstCard && firstCard.querySelector('a');
+            if (hadFocus && target && (!document.activeElement || document.activeElement === document.body)) {
+                target.focus();
+            }
+            watch();
+        } catch (e) {
+            setState(false, true);
+            if (hadFocus) {
+                nextLink.focus();
+            }
+        }
+    }
+
+    function saveState() {
+        try {
+            if (loadedUrls.length > 0) {
+                sessionStorage.setItem(storageKey, JSON.stringify({ urls: loadedUrls, scrollY: window.scrollY }));
+            } else {
+                sessionStorage.removeItem(storageKey);
+            }
+        } catch (e) {
+            // Хранилище недоступно: при возврате список начнётся сначала.
+        }
+    }
+
+    function readSavedState() {
+        try {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            sessionStorage.removeItem(storageKey);
+            if (navigation && navigation.type === 'back_forward' && saved && Array.isArray(saved.urls)) {
+                return saved;
+            }
+        } catch (e) {
+            // Игнорируем повреждённое или недоступное состояние.
+        }
+        return null;
+    }
+
+    async function restore(saved) {
+        setState(true, false);
+        try {
+            const docs = await Promise.all(saved.urls.map(fetchPage));
+            docs.forEach(function (doc, index) {
+                appendPage(saved.urls[index], doc);
+            });
+            setState(false, false);
+            window.scrollTo(0, saved.scrollY || 0);
+        } catch (e) {
+            setState(false, false);
+        }
+    }
+
+    nextLink.addEventListener('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        event.preventDefault();
+        loadNext();
+    });
+
+    list.addEventListener('click', saveState);
+    window.addEventListener('pagehide', saveState);
+
+    if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(function (entries) {
+            if (entries.some(function (entry) { return entry.isIntersecting; }) && !failed) {
+                loadNext();
+            }
+        }, { rootMargin: '0px 0px ' + preloadMargin + 'px 0px' });
+    } else {
+        window.addEventListener('scroll', watch, { passive: true });
+    }
+
+    const saved = readSavedState();
+    if (saved) {
+        restore(saved).then(watch);
+    } else {
+        watch();
+    }
+});
+
 function disableRootContainer() {
     let rootEl = document.querySelector("#root");
     rootEl.classList.remove("container");

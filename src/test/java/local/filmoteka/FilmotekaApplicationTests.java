@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -165,7 +166,7 @@ class FilmotekaApplicationTests
     }
 
     @Test
-    void searchEndpointsUseSameSearchAndTrimQueries() throws Exception
+    void searchEndpointTrimsQueries() throws Exception
     {
         Film film = film("РегистрПоиск Фильм");
         film.setTitleOrigin("RegistrySearch Original");
@@ -185,32 +186,110 @@ class FilmotekaApplicationTests
                 .andExpect(model().attribute("total", 1L))
                 .andExpect(content().string(containsString("РегистрПоиск Фильм")));
 
-        mockMvc.perform(get("/").param("search", "РЕГИСТРПОИСК"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("total", 1L))
-                .andExpect(content().string(containsString("РегистрПоиск Фильм")))
-                .andExpect(content().string(not(containsString("ЧужойУникальныйФильм"))));
-
         mockMvc.perform(get("/search").param("search", " 642 "))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("total", 1L))
                 .andExpect(content().string(containsString("РегистрПоиск Фильм")));
-
-        mockMvc.perform(get("/").param("search", "642"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("total", 1L))
-                .andExpect(content().string(containsString("РегистрПоиск Фильм")));
-
-        mockMvc.perform(get("/").param("search", "642abc"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("total", 0L))
-                .andExpect(content().string(not(containsString("РегистрПоиск Фильм"))));
 
         mockMvc.perform(get("/search").param("search", "   "))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("total", 0L))
                 .andExpect(model().attribute("search", ""))
                 .andExpect(content().string(not(containsString("Найдено:"))));
+    }
+
+    @Test
+    void indexFiltersFilmsByDisk() throws Exception
+    {
+        Film film = filmRepository.save(film("ФильмНужногоДиска"));
+        filmDiskRepository.save(new FilmDisk(film, 642));
+        Film other = filmRepository.save(film("ФильмДругогоДиска"));
+        filmDiskRepository.save(new FilmDisk(other, 1642));
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("total", 2L));
+
+        mockMvc.perform(get("/").param("disk", "642"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("total", 1L))
+                .andExpect(model().attribute("disk", 642))
+                .andExpect(content().string(containsString("ФильмНужногоДиска")))
+                .andExpect(content().string(not(containsString("ФильмДругогоДиска"))));
+
+        mockMvc.perform(get("/").param("disk", "643"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("total", 0L))
+                .andExpect(content().string(containsString("Фильмы не найдены")));
+
+        mockMvc.perform(get("/").param("disk", "642abc"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filmListsLinkToNextPageForLazyLoading() throws Exception
+    {
+        for (int i = 1; i <= 25; i++) {
+            Film film = filmRepository.save(film(String.format("LazyFilm %02d", i)));
+            filmDiskRepository.save(new FilmDisk(film, 321));
+        }
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-film-list-next rel=\"next\" href=\"/?page=2\"")))
+                .andExpect(content().string(not(containsString("rel=\"prev\""))))
+                .andExpect(content().string(containsString("LazyFilm 20")))
+                .andExpect(content().string(not(containsString("LazyFilm 21"))));
+
+        mockMvc.perform(get("/").param("page", "2"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-film-list-next"))))
+                .andExpect(content().string(containsString("rel=\"prev\" href=\"/?page=1\"")))
+                .andExpect(content().string(containsString("LazyFilm 21")))
+                .andExpect(content().string(not(containsString("LazyFilm 20"))));
+
+        mockMvc.perform(get("/").param("disk", "321"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("rel=\"next\" href=\"/?page=2&amp;disk=321\"")));
+
+        mockMvc.perform(get("/").param("disk", "321").param("page", "2"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-film-list-next"))))
+                .andExpect(content().string(containsString("rel=\"prev\" href=\"/?page=1&amp;disk=321\"")));
+
+        mockMvc.perform(get("/search").param("search", "LazyFilm"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("rel=\"next\" href=\"/search?page=2&amp;search=LazyFilm\"")));
+
+        mockMvc.perform(get("/search").param("search", "LazyFilm").param("page", "2"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-film-list-next"))))
+                .andExpect(content().string(containsString("LazyFilm 25")));
+
+        mockMvc.perform(get("/search").param("search", "LazyFilm 01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-film-list-next"))));
+    }
+
+    @Test
+    void filmsWithSameTitleArePagedInStableOrder() throws Exception
+    {
+        List<Integer> ids = new ArrayList<>();
+        for (int i = 0; i < 25; i++) {
+            ids.add(filmRepository.save(film("Одинаковое название")).getId());
+        }
+
+        for (String path : List.of("/", "/search")) {
+            List<Integer> shown = new ArrayList<>();
+            for (String page : List.of("1", "2")) {
+                @SuppressWarnings("unchecked")
+                List<Film> films = (List<Film>) mockMvc.perform(get(path).param("search", "Одинаковое").param("page", page))
+                        .andExpect(status().isOk())
+                        .andReturn().getModelAndView().getModel().get("films");
+                films.forEach(film -> shown.add(film.getId()));
+            }
+            assertEquals(ids, shown);
+        }
     }
 
     private Film film(String title)

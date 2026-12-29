@@ -2,16 +2,19 @@
 <html lang="en" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}"
       xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${search.length()>0} ? 'Поиск по ' + ${search} : 'Все фильмы'"></title>
+    <title th:text="${disk != null} ? 'Фильмы на диске ' + ${disk} : 'Все фильмы'"></title>
 </head>
 <body>
     <div layout:fragment="content">
         <div class="page-block">
             <div class="page-block-header">
-                <h4 th:text="${search.length()>0} ? 'Поиск по ' + ${search} : 'Фильмы'">Фильмы</h4>
+                <h4 th:text="${disk != null} ? 'Фильмы на диске ' + ${disk} : 'Фильмы'">Фильмы</h4>
                 <span th:text="'Всего: ' + ${total}"></span>
             </div>
             <p class="page-caption" th:if="${total == 0}">Фильмы не найдены</p>
+            <div class="film-list-prev" th:if="${currentPage}>1">
+                <a class="btn-flat" rel="prev" th:href="${disk != null} ? @{~/(page=(${currentPage}-1),disk=${disk})} : @{~/(page=(${currentPage}-1))}">Предыдущая страница</a>
+            </div>
             <div class="film-cards">
                 <div class="film-card" th:each="film : ${films}" th:attr="data-card-href=@{~/film/{id}(id=${film.id})}">
                     <div class="film-cover">
@@ -37,28 +40,17 @@
                              th:text="${film.actors}">Актёры</div>
                         <div class="film-card-disks">
                             <a th:each="disk : ${film.disks}" class="disk-chip"
-                               th:href="@{/disk/{disk}(disk=${disk.number})}"
+                               th:href="@{/?disk={disk}(disk=${disk.number})}"
                                th:text="${disk.number}">0</a>
                             <span th:if="${film.disks.isEmpty()}" class="film-card-nodisk">—</span>
                         </div>
                     </div>
                 </div>
             </div>
-            <ul class="pagination right" th:if="${pages.size()>1}">
-                <li th:class="${currentPage}==1 ? 'disabled' : 'waves-effect'">
-                    <a th:if="${currentPage}>1" th:href="@{~/(page=(${currentPage}-1),search=${search})}">
-                        <i class="material-icons">chevron_left</i>
-                    </a>
-                </li>
-                <li th:each="page : ${pages}" th:class="(${currentPage}==${page})? 'active' : 'waves-effect'">
-                    <a th:href="@{~/(page=${page},search=${search})}" th:text="${page}">1</a>
-                </li>
-                <li th:class="(${currentPage}==${maxPages}) ? 'disabled' : 'waves-effect'">
-                    <a th:if="${currentPage}<${maxPages}" th:href="@{~/(page=(${currentPage}+1),search=${search})}">
-                        <i class="material-icons">chevron_right</i>
-                    </a>
-                </li>
-            </ul>
+            <div class="film-list-more" data-film-list-more th:if="${currentPage}<${maxPages}">
+                <span class="film-list-more-status" data-film-list-status role="status" aria-live="polite"></span>
+                <a class="btn-flat" data-film-list-next rel="next" th:href="${disk != null} ? @{~/(page=(${currentPage}+1),disk=${disk})} : @{~/(page=(${currentPage}+1))}">Показать ещё</a>
+            </div>
         </div>
     </div>
 </body>

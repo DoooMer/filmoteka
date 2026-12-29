@@ -51,15 +51,15 @@ public class FilmController
     }
 
     @GetMapping("/")
-    public String index(@RequestParam Optional<String> search, @RequestParam Optional<Integer> page, Model model)
+    public String index(@RequestParam Optional<Integer> disk, @RequestParam Optional<Integer> page, Model model)
     {
         final int currentPage = page.orElse(1);
-        PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title").ascending());
+        PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title", "id").ascending());
         Page<Film> filmsList;
 
-        final String query = search.orElse("").trim();
-        if (!query.isEmpty()) {
-            filmsList = filmRepository.findAllBySearch(query, pagination);
+        if (disk.isPresent()) {
+            filmsList = filmRepository.findAllByDiskNumber(disk.get(),
+                    PageRequest.of(currentPage - 1, 20, Sort.by("title", "id").ascending()));
         } else {
             filmsList = filmRepository.findAll(pagination);
         }
@@ -80,7 +80,8 @@ public class FilmController
         model.addAttribute("maxPages", pages.size() > 0 ? Collections.max(pages) : 0);
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("total", filmsList.getTotalElements());
-        model.addAttribute("search", query);
+        model.addAttribute("disk", disk.orElse(null));
+
 
         return "film/list";
     }

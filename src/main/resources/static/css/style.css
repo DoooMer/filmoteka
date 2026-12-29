@@ -533,6 +533,43 @@ table a {
 .pagination li.disabled a {
     color: var(--muted);
 }
+.film-list-more,
+.film-list-prev {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    text-align: center;
+}
+.film-list-prev {
+    margin: 0 0 16px;
+}
+.film-list-more[hidden],
+.film-list-more [hidden] {
+    display: none;
+}
+.film-list-more-status {
+    font-size: 14px;
+    color: var(--muted);
+}
+.film-list-more-status:empty {
+    display: none;
+}
+.film-list-more.has-error .film-list-more-status {
+    color: var(--danger);
+}
+.film-list-more .btn-flat,
+.film-list-prev .btn-flat {
+    border: 1px solid rgba(0, 121, 107, 0.3);
+    border-radius: 6px;
+    letter-spacing: 0;
+}
+.film-list-more .btn-flat:focus,
+.film-list-prev .btn-flat:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
 .film-cards {
     display: flex;
     flex-direction: column;

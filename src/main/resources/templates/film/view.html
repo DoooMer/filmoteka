@@ -62,7 +62,7 @@
                         <dt>Диски</dt>
                         <dd>
                             <a th:each="disk : ${film.disks}"
-                               th:href="@{/disk/{disk}(disk=${disk.number})}"
+                               th:href="@{/?disk={disk}(disk=${disk.number})}"
                                th:text="${disk.number}"
                                class="disk-chip">0</a>
                         </dd>

@@ -26,8 +26,6 @@ public class LayoutControllerAdvice {
         String[] parts = path.split("/");
 
         String filmsUrl = request.getContextPath() + "/";
-        String searchUrl = request.getContextPath() + "/search";
-        String listsUrl = request.getContextPath() + "/lists";
 
         if (path.equals("/") || path.isEmpty()) {
             crumbs.add(new Breadcrumb("Фильмы"));
@@ -35,10 +33,6 @@ public class LayoutControllerAdvice {
         }
         if (path.equals("/search")) {
             crumbs.add(new Breadcrumb("Поиск"));
-            return crumbs;
-        }
-        if (path.equals("/lists")) {
-            crumbs.add(new Breadcrumb("Списки"));
             return crumbs;
         }
         if (path.equals("/_import")) {
@@ -92,9 +86,6 @@ public class LayoutControllerAdvice {
         }
         if (path.equals("/search")) {
             return "search";
-        }
-        if (path.equals("/lists") || path.startsWith("/disk/")) {
-            return "lists";
         }
         return "films";
     }
