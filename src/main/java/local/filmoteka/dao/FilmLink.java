@@ -23,4 +23,11 @@ public class FilmLink extends Auditable
     private String link;
 
     private String title;
+
+    public FilmLink(Film film, String link, String title)
+    {
+        this.film = film;
+        this.link = link;
+        this.title = title;
+    }
 }

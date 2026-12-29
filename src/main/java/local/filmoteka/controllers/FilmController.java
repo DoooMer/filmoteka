@@ -3,14 +3,17 @@ package local.filmoteka.controllers;
 import local.filmoteka.dao.DiskRent;
 import local.filmoteka.dao.Film;
 import local.filmoteka.dao.FilmDisk;
+import local.filmoteka.dao.FilmLink;
 import local.filmoteka.repositories.DiskRentRepository;
 import local.filmoteka.repositories.FilmDiskRepository;
+import local.filmoteka.repositories.FilmLinkRepository;
 import local.filmoteka.repositories.FilmRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 public class FilmController
@@ -35,12 +39,15 @@ public class FilmController
 
     private final DiskRentRepository diskRentRepository;
 
+    private final FilmLinkRepository filmLinkRepository;
+
     public FilmController(FilmRepository filmRepository, FilmDiskRepository filmDiskRepository,
-                          DiskRentRepository diskRentRepository)
+                          DiskRentRepository diskRentRepository, FilmLinkRepository filmLinkRepository)
     {
         this.filmRepository = filmRepository;
         this.filmDiskRepository = filmDiskRepository;
         this.diskRentRepository = diskRentRepository;
+        this.filmLinkRepository = filmLinkRepository;
     }
 
     @GetMapping("/")
@@ -79,20 +86,29 @@ public class FilmController
     }
 
     @GetMapping("/film/add")
-    public String add(Film film)
+    public String add(Model model)
     {
-        return "film/add";
+        return showForm(model, new Film(), "", List.of(), List.of(), null,
+                "Добавление фильма", "/film/create", "/");
     }
 
+    @Transactional
     @PostMapping("/film/create")
-    public String create(@Validated Film film, BindingResult result, @RequestParam(required = false) Integer diskNumber)
+    public String create(@Validated Film film, BindingResult result,
+                         @RequestParam(required = false) String diskNumbers,
+                         @RequestParam(required = false) List<String> linkUrls,
+                         @RequestParam(required = false) List<String> linkTitles,
+                         Model model)
     {
-        if (result.hasErrors()) {
-            return "film/add";
+        String error = formError(result, film, diskNumbers, linkTitles, linkUrls);
+        if (error != null) {
+            return showForm(model, film, diskNumbers, linkTitles, linkUrls, error,
+                    "Добавление фильма", "/film/create", "/");
         }
 
         filmRepository.save(film);
-        saveDisk(film, diskNumber);
+        saveDisks(film, parseDiskNumbers(diskNumbers));
+        saveLinks(film, linkUrls, linkTitles);
         return "redirect:/";
     }
 
@@ -109,23 +125,37 @@ public class FilmController
     public String edit(@PathVariable Integer id, Model model)
     {
         Film film = findFilm(id);
-        model.addAttribute("film", film);
-        model.addAttribute("diskNumber", firstDiskNumber(film));
-        return "film/edit";
+        List<FilmLink> links = filmLinkRepository.findByFilmOrderByIdAsc(film);
+        List<String> linkTitles = links.stream().map(FilmLink::getTitle).toList();
+        List<String> linkUrls = links.stream().map(FilmLink::getLink).toList();
+
+        return showForm(model, film, formatDiskNumbers(film), linkTitles, linkUrls, null,
+                "Редактирование фильма", "/film/" + id + "/update", "/film/" + id);
     }
 
+    @Transactional
     @PostMapping("/film/{id}/update")
     public String update(@PathVariable Integer id, @Validated Film film, BindingResult result,
-                         @RequestParam(required = false) Integer diskNumber)
+                         @RequestParam(required = false) String diskNumbers,
+                         @RequestParam(required = false) List<String> linkUrls,
+                         @RequestParam(required = false) List<String> linkTitles,
+                         Model model)
     {
-        if (result.hasErrors()) {
+        String formAction = "/film/" + id + "/update";
+        String cancelUrl = "/film/" + id;
+        String error = formError(result, film, diskNumbers, linkTitles, linkUrls);
+        if (error != null) {
             film.setId(id);
-            return "film/edit";
+            return showForm(model, film, diskNumbers, linkTitles, linkUrls, error,
+                    "Редактирование фильма", formAction, cancelUrl);
         }
 
         film.setId(id);
         filmRepository.save(film);
-        saveDisk(film, diskNumber);
+        filmDiskRepository.deleteAll(filmDiskRepository.findByFilm(film));
+        saveDisks(film, parseDiskNumbers(diskNumbers));
+        filmLinkRepository.deleteAll(filmLinkRepository.findByFilmOrderByIdAsc(film));
+        saveLinks(film, linkUrls, linkTitles);
         return "redirect:/film/" + id;
     }
 
@@ -137,32 +167,124 @@ public class FilmController
         return "redirect:/";
     }
 
+    private String showForm(Model model, Film film, String diskNumbers,
+                            List<String> linkTitles, List<String> linkUrls, String error,
+                            String pageTitle, String formAction, String cancelUrl)
+    {
+        List<String> safeTitles = linkTitles == null ? List.of() : linkTitles;
+        List<String> safeUrls = linkUrls == null ? List.of() : linkUrls;
+        int rowCount = Math.max(1, Math.max(safeTitles.size(), safeUrls.size()));
+
+        model.addAttribute("film", film);
+        model.addAttribute("diskNumbers", diskNumbers == null ? "" : diskNumbers);
+        model.addAttribute("linkTitles", safeTitles);
+        model.addAttribute("linkUrls", safeUrls);
+        model.addAttribute("linkRowCount", rowCount);
+        model.addAttribute("error", error);
+        model.addAttribute("pageTitle", pageTitle);
+        model.addAttribute("formAction", formAction);
+        model.addAttribute("cancelUrl", cancelUrl);
+        return "film/form";
+    }
+
+    private String formError(BindingResult result, Film film, String diskNumbers,
+                             List<String> linkTitles, List<String> linkUrls)
+    {
+        if (result.hasErrors()) {
+            return "Проверьте правильность заполнения полей.";
+        }
+        if (film.getTitle() == null || film.getTitle().isBlank()) {
+            return "Укажите название фильма.";
+        }
+        if (film.getReleaseYear() != null && film.getReleaseYear() <= 0) {
+            return "Год выхода должен быть положительным.";
+        }
+        try {
+            parseDiskNumbers(diskNumbers);
+        } catch (IllegalArgumentException e) {
+            return "Номера дисков должны быть положительными числами, разделёнными запятой.";
+        }
+
+        int linkCount = Math.max(linkUrls == null ? 0 : linkUrls.size(),
+                linkTitles == null ? 0 : linkTitles.size());
+        for (int i = 0; i < linkCount; i++) {
+            String url = (linkUrls != null && i < linkUrls.size()) ? linkUrls.get(i) : null;
+            String title = (linkTitles != null && i < linkTitles.size()) ? linkTitles.get(i) : null;
+            if ((url == null || url.isBlank()) && title != null && !title.isBlank()) {
+                return "Укажите ссылку для заполненной подписи.";
+            }
+        }
+        return null;
+    }
+
     private Film findFilm(Integer id)
     {
         return filmRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Film #" + id + " not found"));
     }
 
-    private void saveDisk(Film film, Integer diskNumber)
+    private void saveDisks(Film film, List<Integer> diskNumbers)
     {
-        if (diskNumber == null || diskNumber <= 0) {
+        if (diskNumbers == null) {
             return;
         }
 
-        List<FilmDisk> disks = filmDiskRepository.findByFilm(film);
-        if (disks.isEmpty()) {
-            filmDiskRepository.save(new FilmDisk(film, diskNumber));
-        } else {
-            FilmDisk disk = disks.get(0);
-            disk.setNumber(diskNumber);
-            filmDiskRepository.save(disk);
+        diskNumbers.stream()
+                .filter(number -> number != null && number > 0)
+                .distinct()
+                .forEach(number -> filmDiskRepository.save(new FilmDisk(film, number)));
+    }
+
+    private void saveLinks(Film film, List<String> linkUrls, List<String> linkTitles)
+    {
+        if (linkUrls == null) {
+            return;
+        }
+
+        for (int i = 0; i < linkUrls.size(); i++) {
+            String url = linkUrls.get(i);
+            if (url == null || url.isBlank()) {
+                continue;
+            }
+            String title = (linkTitles != null && i < linkTitles.size()) ? linkTitles.get(i) : null;
+            filmLinkRepository.save(new FilmLink(film, url.trim(), title == null || title.isBlank() ? null : title.trim()));
         }
     }
 
-    private Integer firstDiskNumber(Film film)
+    private List<Integer> parseDiskNumbers(String raw)
     {
-        List<FilmDisk> disks = filmDiskRepository.findByFilm(film);
-        return disks.isEmpty() ? null : disks.get(0).getNumber();
+        if (raw == null || raw.isBlank()) {
+            return List.of();
+        }
+
+        List<Integer> numbers = new ArrayList<>();
+        for (String part : raw.split(",")) {
+            String token = part.trim();
+            if (token.isEmpty()) {
+                continue;
+            }
+            try {
+                int number = Integer.parseInt(token);
+                if (number <= 0) {
+                    throw new IllegalArgumentException();
+                }
+                if (!numbers.contains(number)) {
+                    numbers.add(number);
+                }
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException();
+            }
+        }
+        return numbers;
+    }
+
+    private String formatDiskNumbers(Film film)
+    {
+        return filmDiskRepository.findByFilm(film).stream()
+                .map(FilmDisk::getNumber)
+                .sorted()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
     }
 
     private Optional<DiskRent> activeRent(Film film)

@@ -6,26 +6,27 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <div class="row">
-        <div class="col s12">
+    <div class="page-block">
+        <div class="page-block-header">
             <h4>Диски</h4>
-            <table class="striped">
-                <thead>
-                    <tr>
-                        <th>№ диска</th>
-                        <th>Фильмов</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="disk : ${disks}">
-                        <td>
-                            <a th:href="@{/disk/{number}(number=${disk.number})}" th:text="${disk.number}">0</a>
-                        </td>
-                        <td th:text="${disk.filmCount}">0</td>
-                    </tr>
-                </tbody>
-            </table>
+            <span th:text="'Всего: ' + ${#lists.size(disks)}"></span>
         </div>
+        <table class="striped">
+            <thead>
+                <tr>
+                    <th>№ диска</th>
+                    <th>Фильмов</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="disk : ${disks}">
+                    <td>
+                        <a th:href="@{/disk/{number}(number=${disk.number})}" th:text="${disk.number}" class="disk-chip">0</a>
+                    </td>
+                    <td th:text="${disk.filmCount}">0</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 </body>

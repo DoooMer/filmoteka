@@ -6,68 +6,134 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <div class="row">
-        <div class="col s12">
-            <h3>
-                <span th:text="${film.getTitle()}"></span>
-                <span th:if="${film.titleOrigin != null and !film.titleOrigin.isEmpty()}"
-                      th:text="'(' + ${film.titleOrigin} + ')'"></span>
-            </h3>
-            <p th:if="${rent}" class="grey-text">(сейчас у [[${rent.whom}]])</p>
+    <div class="page-block">
+        <div class="page-block-header film-detail-header">
+            <h4 th:text="${film.getTitle()}">Название фильма</h4>
+            <div class="film-actions-menu">
+                <button type="button" class="btn-flat film-actions-trigger dropdown-trigger"
+                        data-target="film-actions-dropdown" aria-label="Действия с фильмом"
+                        title="Действия" aria-haspopup="true" aria-controls="film-actions-dropdown">
+                    <i class="material-icons">more_vert</i>
+                </button>
+                <ul id="film-actions-dropdown" class="dropdown-content film-actions-dropdown">
+                    <li th:unless="${rent}">
+                        <a th:href="@{/film/{id}/rent(id=${film.id})}">
+                            <i class="material-icons">redo</i>Отдать
+                        </a>
+                    </li>
+                    <li th:if="${rent}" >
+                        <a th:href="@{/film/{id}/rent/back(id=${film.id})}">
+                            <i class="material-icons">undo</i>Вернуть
+                        </a>
+                    </li>
+                    <li>
+                        <a th:href="@{/film/{id}/edit(id=${film.id})}">
+                            <i class="material-icons">edit</i>Редактировать
+                        </a>
+                    </li>
+                    <li class="divider" tabindex="-1"></li>
+                    <li>
+                        <a th:href="@{/film/{id}/delete(id=${film.id})}" class="film-action-delete"
+                           th:attr="data-confirm=|Удалить фильм «${film.title}»?|">
+                            <i class="material-icons">delete</i>Удалить
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
-        <div class="col s3">
-            <h5>Год</h5>
-            <p th:text="${film.getReleaseYear()}"></p>
+        <div class="film-detail-main">
+            <div th:if="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()}" class="film-detail-cover">
+                <img th:src="${film.coverImageUrl}" alt="Обложка" class="responsive-img">
+            </div>
+            <div class="film-detail-info">
+                <div th:if="${rent}" class="page-rent">
+                    Сейчас у <strong th:text="${rent.whom}"></strong>
+                </div>
+                <dl class="page-meta">
+                    <div>
+                        <dt>Год выхода</dt>
+                        <dd th:text="${film.getReleaseYear()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Оригинальное название</dt>
+                        <dd th:text="${film.titleOrigin}"></dd>
+                    </div>
+                    <div>
+                        <dt>Диски</dt>
+                        <dd>
+                            <a th:each="disk : ${film.disks}"
+                               th:href="@{/disk/{disk}(disk=${disk.number})}"
+                               th:text="${disk.number}"
+                               class="disk-chip">0</a>
+                        </dd>
+                    </div>
+                    <div th:if="${film.getGenre() != null and !film.getGenre().isEmpty()}">
+                        <dt>Жанр</dt>
+                        <dd th:text="${film.getGenre()}"></dd>
+                    </div>
+                    <div th:if="${film.getDirector() != null and !film.getDirector().isEmpty()}">
+                        <dt>Режиссер</dt>
+                        <dd th:text="${film.getDirector()}"></dd>
+                    </div>
+                    <div th:if="${film.getActors() != null and !film.getActors().isEmpty()}">
+                        <dt>В ролях</dt>
+                        <dd th:text="${film.getActors()}"></dd>
+                    </div>
+                    <div>
+                        <dt>Ссылки</dt>
+                        <dd>
+                            <ul id="film-links-list" class="film-links">
+                                <li th:each="link : ${film.links}">
+                                    <a th:href="${link.link}"
+                                       th:text="${link.title != null and !link.title.isEmpty()} ? ${link.title} : ${link.link}"
+                                       target="_blank">ссылка</a>
+                                </li>
+                            </ul>
+                            <div class="film-links-actions">
+                                <button type="button" id="edit-film-links" class="btn-small">
+                                    <i class="material-icons left">edit</i>Изменить ссылки
+                                </button>
+                            </div>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
         </div>
-        <div class="col s6">
-            <h5>Диски</h5>
-            <p>
-                <span th:each="disk, iter : ${film.disks}">
-                    <a th:href="@{/disk/{disk}(disk=${disk.number})}" th:text="${disk.number}">0</a>
-                    <span th:if="${!iter.last}">, </span>
-                </span>
-            </p>
+    </div>
+    <div id="film-links-modal" class="modal modal-fixed-footer film-links-modal"
+         th:attr="data-links-url=@{/film/{id}/links(id=${film.id})}">
+        <div class="modal-content">
+            <h4>Изменить ссылки</h4>
+            <p class="required-note">Поля, отмеченные <span class="required-mark">*</span>, обязательны</p>
+            <p id="film-links-error" class="red-text film-links-error" hidden></p>
+            <form id="film-links-form">
+                <div id="film-links-rows"></div>
+                <template id="film-link-row-template">
+                    <div class="row film-link-row" data-link-row>
+                        <div class="input-field col s12 m4">
+                            <input type="text" data-link-title autocomplete="off">
+                            <label data-link-title-label>Подпись</label>
+                        </div>
+                        <div class="input-field field-required col s10 m7">
+                            <input type="text" data-link-url required autocomplete="off">
+                            <label data-link-url-label>Ссылка<span class="required-mark">*</span></label>
+                        </div>
+                        <div class="col s2 m1 film-link-remove">
+                            <button type="button" class="btn-small btn-flat" data-link-remove
+                                    title="Удалить ссылку" aria-label="Удалить ссылку">
+                                <i class="material-icons">close</i>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </form>
+            <button type="button" id="film-link-add" class="btn-small btn-flat">
+                <i class="material-icons left">add</i>Добавить ссылку
+            </button>
         </div>
-        <div class="col s12" th:if="${film.getGenre() != null and !film.getGenre().isEmpty()}">
-            <h5>Жанр</h5>
-            <p th:text="${film.getGenre()}"></p>
-        </div>
-        <div class="col s12" th:if="${film.getDirector() != null and !film.getDirector().isEmpty()}">
-            <h5>Режиссер</h5>
-            <p th:text="${film.getDirector()}"></p>
-        </div>
-        <div class="col s12" th:if="${film.getActors() != null and !film.getActors().isEmpty()}">
-            <h5>В ролях</h5>
-            <p th:text="${film.getActors()}"></p>
-        </div>
-        <div class="col s12">
-            <a th:href="@{/film/{id}/links/add(id=${film.id})}" class="btn" title="Добавить ссылку">
-                <i class="material-icons">link</i>
-            </a>
-            <a th:unless="${rent}" th:href="@{/film/{id}/rent(id=${film.id})}" class="btn" title="Отдать">
-                <i class="material-icons">redo</i>
-            </a>
-            <a th:if="${rent}" th:href="@{/film/{id}/rent/back(id=${film.id})}" class="btn" title="Вернуть">
-                <i class="material-icons">undo</i>
-            </a>
-            <a th:href="@{/film/{id}/edit(id=${film.id})}" class="btn" title="Редактировать">
-                <i class="material-icons">edit</i>
-            </a>
-            <a th:href="@{/film/{id}/delete(id=${film.id})}" class="btn red" title="Удалить">
-                <i class="material-icons">delete</i>
-            </a>
-        </div>
-        <div class="col s12" th:if="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()}">
-            <h5>Обложка</h5>
-            <img th:src="${film.coverImageUrl}" alt="Обложка" class="responsive-img" style="max-width: 240px;">
-        </div>
-        <div class="col s12">
-            <h5>Ссылки</h5>
-            <ul>
-                <li th:each="link : ${film.links}">
-                    <a th:href="${link.link}" th:text="${link.title}" target="_blank">ссылка</a>
-                </li>
-            </ul>
+        <div class="modal-footer">
+            <button type="button" id="film-links-cancel" class="btn btn-flat">Отмена</button>
+            <button type="submit" form="film-links-form" id="film-links-save" class="btn">Сохранить</button>
         </div>
     </div>
 </div>

@@ -6,69 +6,59 @@
 </head>
 <body>
     <div layout:fragment="content">
-        <div class="row">
-            <div th:if="${search.length()>0}" class="col s12">
-                <p class="flow-text">Поиск по "<span th:text="${search}"></span>"</p>
+        <div class="page-block">
+            <div class="page-block-header">
+                <h4 th:text="${search.length()>0} ? 'Поиск по ' + ${search} : 'Фильмы'">Фильмы</h4>
+                <span th:text="'Всего: ' + ${total}"></span>
             </div>
-            <div class="col s12">
-                <table class="striped">
-                    <thead>
-                        <tr>
-                            <th>Диск</th>
-                            <th>Название</th>
-                            <th>Год</th>
-                            <th class="hide-on-med-and-down">Жанр</th>
-                            <th class="hide-on-med-and-down">Режиссер</th>
-                            <th class="hide-on-med-and-down">В ролях</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="film : ${films}">
-                            <td>
-                                <span th:each="disk, iter : ${film.disks}">
-                                    <a th:href="@{/disk/{disk}(disk=${disk.number})}" th:text="${disk.number}">0</a>
-                                    <span th:if="${!iter.last}">, </span>
-                                </span>
-                            </td>
-                            <td>
-                                <a th:href="@{~/film/{id}(id=${film.getId()})}" th:text="${film.getTitle()}"></a>
-                                <span th:if="${film.titleOrigin != null and !film.titleOrigin.isEmpty()}"
-                                      th:text="'(' + ${film.titleOrigin} + ')'"></span>
-                            </td>
-                            <td th:text="${film.getReleaseYear()}"></td>
-                            <td th:utext="${#strings.replace(film.getGenre(), '&#10;','&lt;br&gt;')}" class="hide-on-med-and-down"></td>
-                            <td th:utext="${#strings.replace(film.getDirector(), '&#10;','&lt;br&gt;')}" class="hide-on-med-and-down"></td>
-                            <td th:utext="${#strings.replace(film.getActors(), '&#10;', '&lt;br&gt;')}" class="hide-on-med-and-down"></td>
-                            <td class="right-align" style="min-width: 60px;">
-                                <a th:href="@{/film/{id}/edit(id=${film.id})}" class="btn-small btn-flat" title="Редактировать">
-                                    <i class="material-icons">edit</i>
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <p class="page-caption" th:if="${total == 0}">Фильмы не найдены</p>
+            <div class="film-cards">
+                <div class="film-card" th:each="film : ${films}" th:attr="data-card-href=@{~/film/{id}(id=${film.id})}">
+                    <div class="film-cover">
+                        <img th:if="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()}"
+                             th:src="${film.coverImageUrl}" alt="Обложка">
+                        <i th:if="${film.coverImageUrl == null or film.coverImageUrl.isEmpty()}"
+                           class="material-icons">movie</i>
+                    </div>
+                    <div class="film-card-main">
+                        <div class="film-card-titles">
+                            <a class="film-card-title" th:href="@{~/film/{id}(id=${film.id})}"
+                               th:text="${film.title}">Название</a>
+                            <span class="film-card-year" th:if="${film.releaseYear != null}"
+                                  th:text="'(' + ${film.releaseYear} + ')'">(2021)</span>
+                            <span class="film-card-origin" th:if="${film.titleOrigin != null and !film.titleOrigin.isEmpty()}"
+                                  th:text="'(' + ${film.titleOrigin} + ')'"></span>
+                        </div>
+                        <div class="film-card-director" th:if="${film.director != null and !film.director.isEmpty()}"
+                             th:text="${film.director}">Режиссер</div>
+                        <div class="film-card-genre" th:if="${film.genre != null and !film.genre.isEmpty()}"
+                             th:text="${#strings.substringBefore(film.genre, '\n')}">Жанр</div>
+                        <div class="film-card-actors" th:if="${film.actors != null and !film.actors.isEmpty()}"
+                             th:text="${film.actors}">Актёры</div>
+                        <div class="film-card-disks">
+                            <a th:each="disk : ${film.disks}" class="disk-chip"
+                               th:href="@{/disk/{disk}(disk=${disk.number})}"
+                               th:text="${disk.number}">0</a>
+                            <span th:if="${film.disks.isEmpty()}" class="film-card-nodisk">—</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col s3">
-                <p>Всего: <span th:text="${total}"></span></p>
-            </div>
-            <div class="col s8">
-                <ul class="pagination right">
-                    <li th:if="${pages.size()>1}" th:class="${currentPage}==1 ? 'disabled' : 'waves-effect'">
-                        <a th:if="${currentPage}>1" th:href="@{~/(page=(${currentPage}-1),search=${search})}">
-                            <i class="material-icons">chevron_left</i>
-                        </a>
-                    </li>
-                    <li th:if="${pages.size()>1}" th:each="page : ${pages}" th:class="(${currentPage}==${page})? 'active' : 'waves-effect'">
-                        <a th:href="@{~/(page=${page},search=${search})}" th:text="${page}">1</a>
-                    </li>
-                    <li th:if="${pages.size()>1}" th:class="(${currentPage}==${maxPages}) ? 'disabled' : 'waves-effect'">
-                        <a th:if="${currentPage}<${maxPages}" th:href="@{~/(page=(${currentPage}+1),search=${search})}">
-                            <i class="material-icons">chevron_right</i>
-                        </a>
-                    </li>
-                </ul>
-            </div>
+            <ul class="pagination right" th:if="${pages.size()>1}">
+                <li th:class="${currentPage}==1 ? 'disabled' : 'waves-effect'">
+                    <a th:if="${currentPage}>1" th:href="@{~/(page=(${currentPage}-1),search=${search})}">
+                        <i class="material-icons">chevron_left</i>
+                    </a>
+                </li>
+                <li th:each="page : ${pages}" th:class="(${currentPage}==${page})? 'active' : 'waves-effect'">
+                    <a th:href="@{~/(page=${page},search=${search})}" th:text="${page}">1</a>
+                </li>
+                <li th:class="(${currentPage}==${maxPages}) ? 'disabled' : 'waves-effect'">
+                    <a th:if="${currentPage}<${maxPages}" th:href="@{~/(page=(${currentPage}+1),search=${search})}">
+                        <i class="material-icons">chevron_right</i>
+                    </a>
+                </li>
+            </ul>
         </div>
     </div>
 </body>

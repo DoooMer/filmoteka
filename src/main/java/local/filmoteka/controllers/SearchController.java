@@ -34,7 +34,7 @@ public class SearchController {
         if (!query.isEmpty()) {
             filmsList = filmRepository.findAllBySearch("%" + query + "%", pagination);
         } else {
-            filmsList = filmRepository.findAll(pagination);
+            filmsList = Page.empty(pagination);
         }
 
         List<Integer> pages = new ArrayList<>(filmsList.getTotalPages());

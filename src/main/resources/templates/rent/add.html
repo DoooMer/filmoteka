@@ -6,24 +6,23 @@
 </head>
 <body>
     <div layout:fragment="content">
-        <div class="row">
-            <div class="col s12">
-                <h4>Передача "[[${film.title}]]"</h4>
-                <form th:action="@{/film/{id}/rent(id=${film.id})}" action="#" th:object="${rent}" method="post">
-                    <div class="row">
-                        <div class="input-field col s12">
-                            <input id="whom" type="text" th:field="*{whom}" required>
-                            <label for="whom">Кому</label>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col s12">
-                            <input type="submit" class="btn" value="Сохранить"/>
-                            <a th:href="@{/film/{id}(id=${film.id})}" class="btn btn-flat">Отмена</a>
-                        </div>
-                    </div>
-                </form>
+        <div class="page-block">
+            <div class="page-block-header">
+                <h4>Передача «<span th:text="${film.title}"></span>»</h4>
             </div>
+            <p class="required-note">Поля, отмеченные <span class="required-mark">*</span>, обязательны</p>
+            <form th:action="@{/film/{id}/rent(id=${film.id})}" action="#" th:object="${rent}" method="post">
+                <div class="row">
+                    <div class="input-field field-required col s12">
+                        <input id="whom" type="text" th:field="*{whom}" required>
+                        <label for="whom">Кому<span class="required-mark">*</span></label>
+                    </div>
+                </div>
+                <div class="page-actions">
+                    <input type="submit" class="btn" value="Сохранить"/>
+                    <a th:href="@{/film/{id}(id=${film.id})}" class="btn btn-flat">Отмена</a>
+                </div>
+            </form>
         </div>
     </div>
 </body>

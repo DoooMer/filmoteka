@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${pageTitle}">Фильм</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="page-block">
+            <div class="page-block-header">
+                <h4 th:text="${pageTitle}">Фильм</h4>
+            </div>
+            <p class="required-note">Поля, отмеченные <span class="required-mark">*</span>, обязательны</p>
+            <p class="red-text" th:if="${error != null}" th:text="${error}"></p>
+            <form th:action="${formAction}" th:object="${film}" method="post">
+                <div class="row">
+                    <div class="input-field field-required col s12">
+                        <input id="title" type="text" th:field="*{title}" required>
+                        <label for="title" th:classappend="${film.title != null and !film.title.isEmpty()} ? 'active' : ''">Название<span class="required-mark">*</span></label>
+                    </div>
+                    <div class="input-field col s12">
+                        <input id="title_origin" type="text" th:field="*{titleOrigin}">
+                        <label for="title_origin" th:classappend="${film.titleOrigin != null and !film.titleOrigin.isEmpty()} ? 'active' : ''">Оригинальное название</label>
+                    </div>
+                    <div class="input-field col s6">
+                        <input id="release_year" type="number" th:field="*{releaseYear}" min="1">
+                        <label for="release_year" th:classappend="${film.releaseYear != null} ? 'active' : ''">Год выхода</label>
+                    </div>
+                    <div class="input-field col s6">
+                        <input id="disk_numbers" type="text" name="diskNumbers" th:value="${diskNumbers}" placeholder="Например: 1, 2, 5">
+                        <label for="disk_numbers" th:classappend="${diskNumbers != null and !diskNumbers.isEmpty()} ? 'active' : ''">Номера дисков <span class="required-note">(через запятую)</span></label>
+                    </div>
+                    <div class="input-field col s12">
+                        <textarea id="genre" th:field="*{genre}" class="materialize-textarea"></textarea>
+                        <label for="genre" th:classappend="${film.genre != null and !film.genre.isEmpty()} ? 'active' : ''">Жанр</label>
+                    </div>
+                    <div class="input-field col s12">
+                        <textarea id="director" th:field="*{director}" class="materialize-textarea"></textarea>
+                        <label for="director" th:classappend="${film.director != null and !film.director.isEmpty()} ? 'active' : ''">Режиссер</label>
+                    </div>
+                    <div class="input-field col s12">
+                        <textarea id="actors" th:field="*{actors}" class="materialize-textarea"></textarea>
+                        <label for="actors" th:classappend="${film.actors != null and !film.actors.isEmpty()} ? 'active' : ''">В ролях</label>
+                    </div>
+                    <div class="input-field col s12">
+                        <input id="cover_image_url" type="text" th:field="*{coverImageUrl}">
+                        <label for="cover_image_url" th:classappend="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()} ? 'active' : ''">Обложка (ссылка)</label>
+                    </div>
+                </div>
+
+                <h5>Ссылки <span class="required-note">(при заполненной подписи ссылка обязательна)</span></h5>
+                <div id="links">
+                    <template>
+                        <div class="row" data-row>
+                            <div class="input-field col s12 m4">
+                                <input type="text" name="linkTitles" placeholder="Подпись">
+                            </div>
+                            <div class="input-field field-required col s10 m6">
+                                <input type="text" name="linkUrls" placeholder="Ссылка *">
+                            </div>
+                            <div class="col s2 m2">
+                                <button type="button" class="btn-small btn-flat" data-remove-row title="Убрать">
+                                    <i class="material-icons">close</i>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                    <div class="row" data-row th:each="i : ${#numbers.sequence(0, linkRowCount - 1)}">
+                        <div class="input-field col s12 m4">
+                            <input type="text" name="linkTitles" placeholder="Подпись"
+                                   th:value="${i < linkTitles.size() ? linkTitles[i] : ''}">
+                        </div>
+                        <div class="input-field field-required col s10 m6">
+                            <input type="text" name="linkUrls" placeholder="Ссылка *"
+                                   th:value="${i < linkUrls.size() ? linkUrls[i] : ''}">
+                        </div>
+                        <div class="col s2 m2">
+                            <button type="button" class="btn-small btn-flat" data-remove-row title="Убрать">
+                                <i class="material-icons">close</i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-small btn-flat" data-add-row="#links">
+                    <i class="material-icons left">add</i>Добавить ссылку
+                </button>
+
+                <div class="page-actions" style="margin-top: 20px;">
+                    <input type="submit" class="btn" value="Сохранить"/>
+                    <a th:href="${cancelUrl}" class="btn btn-flat">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

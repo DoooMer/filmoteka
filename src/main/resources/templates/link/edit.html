@@ -6,32 +6,27 @@
 </head>
 <body>
     <div layout:fragment="content">
-        <div class="row">
-            <div class="col s12">
-                <form th:action="@{/links/{id}/update(id=${link.id})}" action="#" th:object="${link}" method="post">
-                    <div class="row">
-                        <div class="col s12">
-                            <h4>Изменить ссылку для "[[${link.film.title}]]"</h4>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="input-field col s12 m4">
-                            <input id="title" type="text" th:field="*{title}" required>
-                            <label for="title">Название</label>
-                        </div>
-                        <div class="input-field col s12 m8">
-                            <input id="link" type="text" th:field="*{link}" required>
-                            <label for="link">Ссылка</label>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col s12">
-                            <input type="submit" class="btn" value="Сохранить"/>
-                            <a th:href="@{/film/{id}(id=${link.film.id})}" class="btn btn-flat">Отмена</a>
-                        </div>
-                    </div>
-                </form>
+        <div class="page-block">
+            <div class="page-block-header">
+                <h4>Изменить ссылку для «<span th:text="${link.film.title}"></span>»</h4>
             </div>
+            <p class="required-note">Поля, отмеченные <span class="required-mark">*</span>, обязательны</p>
+            <form th:action="@{/links/{id}/update(id=${link.id})}" action="#" th:object="${link}" method="post">
+                <div class="row">
+                    <div class="input-field col s12 m4">
+                        <input id="title" type="text" th:field="*{title}" required>
+                        <label for="title" th:classappend="${link.title != null and !link.title.isEmpty()} ? 'active' : ''">Название</label>
+                    </div>
+                    <div class="input-field field-required col s12 m8">
+                        <input id="link" type="text" th:field="*{link}" required>
+                        <label for="link" class="active">Ссылка<span class="required-mark">*</span></label>
+                    </div>
+                </div>
+                <div class="page-actions">
+                    <input type="submit" class="btn" value="Сохранить"/>
+                    <a th:href="@{/film/{id}(id=${link.film.id})}" class="btn btn-flat">Отмена</a>
+                </div>
+            </form>
         </div>
     </div>
 </body>
