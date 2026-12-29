@@ -57,9 +57,9 @@ public class FilmController
         PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title").ascending());
         Page<Film> filmsList;
 
-        if (search.isPresent()) {
-            final String searchLike = "%" + search.get() + "%";
-            filmsList = filmRepository.findAllBySearch(searchLike, pagination);
+        final String query = search.orElse("").trim();
+        if (!query.isEmpty()) {
+            filmsList = filmRepository.findAllBySearch(query, pagination);
         } else {
             filmsList = filmRepository.findAll(pagination);
         }
@@ -80,7 +80,7 @@ public class FilmController
         model.addAttribute("maxPages", pages.size() > 0 ? Collections.max(pages) : 0);
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("total", filmsList.getTotalElements());
-        model.addAttribute("search", search.orElse(""));
+        model.addAttribute("search", query);
 
         return "film/list";
     }

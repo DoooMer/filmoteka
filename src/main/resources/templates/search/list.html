@@ -7,13 +7,8 @@
 <body>
 <div layout:fragment="content">
     <div class="page-block">
-        <div class="page-block-header">
-            <h4>Поиск</h4>
-            <span th:if="${total > 0}" th:text="'Найдено: ' + ${total}"></span>
-        </div>
         <form th:action="@{/search}" method="get" class="page-search">
             <div class="input-field">
-<!--                <i class="material-icons prefix">search</i>-->
                 <input id="search" type="search" name="search" th:value="${search}" placeholder="Что ищем?">
             </div>
             <button type="submit" class="btn">
@@ -23,6 +18,7 @@
         <p class="page-caption" th:if="${search.length() > 0 and total == 0}">Ничего не найдено</p>
         <th:block th:if="${total > 0}">
             <div class="film-cards">
+                <span class="search-results-count" th:text="'Найдено: ' + ${total}"></span>
                 <div class="film-card" th:each="film : ${films}" th:attr="data-card-href=@{~/film/{id}(id=${film.id})}">
                     <div class="film-cover">
                         <img th:if="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()}"

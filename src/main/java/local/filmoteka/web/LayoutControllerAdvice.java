@@ -47,7 +47,7 @@ public class LayoutControllerAdvice {
         }
 
         if (parts.length > 1 && "disk".equals(parts[1]) && parts.length > 2) {
-            crumbs.add(new Breadcrumb("Фильмы", listsUrl));
+            crumbs.add(new Breadcrumb("Фильмы", filmsUrl));
             crumbs.add(new Breadcrumb("Диск " + parts[2]));
             return crumbs;
         }

@@ -43,7 +43,7 @@ html, body {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: #fafafa;
+    background: linear-gradient(135deg, #fafafa 0%, #e0f2f1 50%, #cfd8dc 100%);
 }
 .app-topbar {
     background: #fff;
@@ -86,12 +86,12 @@ html, body {
 }
 .app-content {
     flex: 1;
-    padding: 24px;
+    padding: 13px;
     color: #263238;
 }
 .app-footer {
     padding: 12px 24px;
-    color: #9e9e9e;
+    color: var(--accent);
     font-size: 13px;
     text-align: right;
 }
@@ -105,8 +105,28 @@ html, body {
     --danger: #c62828;
 }
 @media only screen and (max-width: 992px) {
+    .app-shell {
+        flex-direction: column;
+    }
     .app-sidebar {
-        min-height: 100vh;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        flex-direction: row;
+    }
+    .app-menu {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        padding: 0;
+    }
+    .app-menu li {
+        flex: 1;
+    }
+    .app-menu li a {
+        width: 100%;
     }
 }
 .page-block {
@@ -114,7 +134,7 @@ html, body {
     border: none;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    padding: 24px 8px;
+    padding: 22px 10px;
     margin-bottom: 28px;
 }
 .page-block-header {
@@ -135,9 +155,13 @@ html, body {
     color: var(--ink);
     margin: 0 0 4px;
 }
-.page-block-header span {
+.page-block-header span,
+.search-results-count {
     font-size: 12px;
     color: var(--muted);
+}
+.search-results-count {
+    align-self: flex-end;
 }
 .page-block h5 {
     font-size: 16px;

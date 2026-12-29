@@ -26,13 +26,13 @@ public class SearchController {
 
     @GetMapping("/search")
     public String search(@RequestParam Optional<String> search, @RequestParam Optional<Integer> page, Model model) {
-        final String query = search.orElse("");
+        final String query = search.orElse("").trim();
         final int currentPage = page.orElse(1);
         PageRequest pagination = PageRequest.of(currentPage - 1, 20, Sort.by("title").ascending());
 
         Page<Film> filmsList;
         if (!query.isEmpty()) {
-            filmsList = filmRepository.findAllBySearch("%" + query + "%", pagination);
+            filmsList = filmRepository.findAllBySearch(query, pagination);
         } else {
             filmsList = Page.empty(pagination);
         }
