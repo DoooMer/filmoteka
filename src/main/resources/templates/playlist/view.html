@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${playlist.title}">Список</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-block playlist-detail-page">
+        <div class="page-block-header playlist-detail-header">
+            <h4 id="playlist-detail-title" th:text="${playlist.title}">Название списка</h4>
+            <div class="film-actions-menu playlist-detail-menu">
+                <button type="button" id="playlist-menu-trigger" class="btn-flat film-actions-trigger dropdown-trigger"
+                        data-target="playlist-actions-dropdown" aria-label="Действия со списком"
+                        title="Действия со списком" aria-haspopup="true" aria-controls="playlist-actions-dropdown">
+                    <i class="material-icons">more_vert</i>
+                </button>
+                <ul id="playlist-actions-dropdown" class="dropdown-content film-actions-dropdown playlist-actions-dropdown">
+                    <li>
+                        <button type="button" id="playlist-edit-open" class="playlist-menu-action"
+                                aria-haspopup="dialog" aria-controls="playlist-edit-modal">
+                            <i class="material-icons">edit</i>Изменить
+                        </button>
+                    </li>
+                    <li class="divider" tabindex="-1"></li>
+                    <li>
+                        <button type="submit" form="playlist-delete-form" id="playlist-delete-action"
+                                class="playlist-menu-action playlist-action-delete"
+                                th:attr="data-confirm=|Удалить список «${playlist.title}»? Фильмы останутся в каталоге.|">
+                            <i class="material-icons">delete</i>Удалить
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <form id="playlist-delete-form" th:action="@{~/playlist/{id}/delete(id=${playlist.id})}" method="post"></form>
+
+        <span class="playlist-detail-count" th:text="'Фильмов: ' + ${total}">Фильмов: 0</span>
+        <p class="page-caption" th:if="${total == 0}">В списке пока нет фильмов</p>
+        <div class="film-cards playlist-film-cards" th:unless="${total == 0}">
+            <div class="film-card playlist-film-card" th:each="film : ${films}"
+                 th:attr="data-card-href=@{~/film/{id}(id=${film.id})},data-film-id=${film.id}">
+                <div class="film-cover">
+                    <img th:if="${film.coverImageUrl != null and !film.coverImageUrl.isEmpty()}"
+                         th:src="${film.coverImageUrl}" alt="Обложка">
+                    <i th:if="${film.coverImageUrl == null or film.coverImageUrl.isEmpty()}"
+                       class="material-icons">movie</i>
+                </div>
+                <div class="film-card-main">
+                    <div class="film-card-titles">
+                        <a class="film-card-title" th:href="@{~/film/{id}(id=${film.id})}"
+                           th:text="${film.title}">Название</a>
+                        <span class="film-card-year" th:if="${film.releaseYear != null}"
+                              th:text="'(' + ${film.releaseYear} + ')'">(2021)</span>
+                        <span class="film-card-origin" th:if="${film.titleOrigin != null and !film.titleOrigin.isEmpty()}"
+                              th:text="'(' + ${film.titleOrigin} + ')'"></span>
+                    </div>
+                    <div class="film-card-director" th:if="${film.director != null and !film.director.isEmpty()}"
+                         th:text="${film.director}">Режиссер</div>
+                    <div class="film-card-genre" th:if="${film.genre != null and !film.genre.isEmpty()}"
+                         th:text="${#strings.substringBefore(film.genre, '\n')}">Жанр</div>
+                    <div class="film-card-actors" th:if="${film.actors != null and !film.actors.isEmpty()}"
+                         th:text="${film.actors}">Актёры</div>
+                    <div class="film-card-disks">
+                        <a th:each="disk : ${film.disks}" class="disk-chip"
+                           th:href="@{/?disk={disk}(disk=${disk.number})}"
+                           th:text="${disk.number}">0</a>
+                        <span th:if="${film.disks.isEmpty()}" class="film-card-nodisk">—</span>
+                    </div>
+                </div>
+                <form class="playlist-film-remove-form" method="post"
+                      th:action="@{~/playlist/{id}/films/{filmId}/remove(id=${playlist.id}, filmId=${film.id})}"
+                      th:attr="data-confirm=|Убрать фильм «${film.title}» из списка «${playlist.title}»?|">
+                    <button type="submit" class="btn-flat playlist-film-remove"
+                            th:title="'Убрать «' + ${film.title} + '» из списка'"
+                            th:aria-label="'Удалить фильм ' + ${film.title} + ' из списка'">
+                        <i class="material-icons">close</i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="playlist-edit-modal" class="modal playlist-add-modal playlist-edit-modal" role="dialog" aria-modal="true"
+         aria-labelledby="playlist-edit-modal-title" th:attr="data-open-on-load=${openEditModal}">
+        <div class="modal-content">
+            <h4 id="playlist-edit-modal-title">Изменить список</h4>
+            <p class="red-text playlist-add-error" role="alert" th:if="${editError != null}" th:text="${editError}"></p>
+            <form id="playlist-edit-form" th:action="@{~/playlist/{id}/update(id=${playlist.id})}" method="post"
+                  th:attr="data-initial-title=${playlist.title}">
+                <div class="row">
+                    <div class="input-field field-required col s12">
+                        <input id="playlist-edit-title" name="title" type="text" th:value="${editTitle}"
+                               required maxlength="255" autocomplete="off"
+                               th:attr="aria-invalid=${editError != null}">
+                        <label for="playlist-edit-title"
+                               th:classappend="${editTitle != null and !editTitle.isEmpty()} ? 'active' : ''">Название<span class="required-mark">*</span></label>
+                    </div>
+                </div>
+                <div class="page-actions playlist-modal-actions">
+                    <button type="submit" class="btn">Сохранить</button>
+                    <button type="button" id="playlist-edit-cancel" class="btn btn-flat">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

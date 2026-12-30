@@ -27,6 +27,12 @@
 <!--                        </a>-->
 <!--                    </li>-->
                     <li>
+                        <button type="button" id="film-add-to-list-open" class="playlist-menu-action"
+                                aria-haspopup="dialog" aria-controls="film-add-to-list-modal">
+                            <i class="material-icons">playlist_add</i>Добавить в список
+                        </button>
+                    </li>
+                    <li>
                         <a th:href="@{/film/{id}/edit(id=${film.id})}">
                             <i class="material-icons">edit</i>Редактировать
                         </a>
@@ -100,6 +106,26 @@
             </div>
         </div>
     </div>
+    <div id="film-add-to-list-modal" class="modal playlist-add-modal film-add-to-list-modal" role="dialog"
+         aria-modal="true" aria-labelledby="film-add-to-list-modal-title">
+        <div class="modal-content">
+            <h4 id="film-add-to-list-modal-title">Добавить в список</h4>
+            <p class="page-caption" th:if="${playlists.isEmpty()}">Списков пока нет</p>
+            <ul class="playlist-select-list" th:unless="${playlists.isEmpty()}">
+                <li th:each="playlist : ${playlists}">
+                    <form th:action="@{~/playlist/{playlistId}/films/{filmId}/add(playlistId=${playlist.id}, filmId=${film.id})}" method="post">
+                        <button type="submit" class="playlist-select-item">
+                            <span class="playlist-select-title" th:text="${playlist.title}">Название списка</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+            <div class="page-actions playlist-modal-actions">
+                <button type="button" id="film-add-to-list-cancel" class="btn btn-flat">Отмена</button>
+            </div>
+        </div>
+    </div>
+
     <div id="film-links-modal" class="modal modal-fixed-footer film-links-modal"
          th:attr="data-links-url=@{/film/{id}/links(id=${film.id})}">
         <div class="modal-content">

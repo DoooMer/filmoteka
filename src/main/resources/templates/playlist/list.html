@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Списки</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-block">
+        <div class="page-block-header">
+            <h4>Списки</h4>
+            <span th:text="'Всего: ' + ${playlists.size()}">Всего: 0</span>
+        </div>
+        <p class="page-caption" th:if="${playlists.isEmpty()}">Списков пока нет</p>
+        <div class="playlist-cards">
+            <button type="button" id="playlist-add-open" class="playlist-card playlist-card-add"
+                    aria-haspopup="dialog" aria-controls="playlist-add-modal"
+                    title="Добавить список" aria-label="Добавить список">
+                <i class="material-icons playlist-card-add-icon" aria-hidden="true">add</i>
+                <span class="playlist-card-add-label">Добавить</span>
+            </button>
+            <a class="playlist-card" th:each="playlist : ${playlists}"
+               th:href="@{~/playlist/{id}(id=${playlist.id})}" th:attr="data-playlist-id=${playlist.id}">
+                <h5 class="playlist-card-title" th:text="${playlist.title}">Название списка</h5>
+                <p class="playlist-film-count" th:text="'Фильмов: ' + ${filmCounts[playlist.id]}">Фильмов: 0</p>
+            </a>
+        </div>
+    </div>
+
+    <div id="playlist-add-modal" class="modal playlist-add-modal" role="dialog" aria-modal="true"
+         aria-labelledby="playlist-add-modal-title" th:attr="data-open-on-load=${openAddModal}">
+        <div class="modal-content">
+            <h4 id="playlist-add-modal-title">Добавить список</h4>
+            <p class="red-text playlist-add-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+            <form id="playlist-add-form" th:action="@{~/playlist}" method="post">
+                <div class="row">
+                    <div class="input-field field-required col s12">
+                        <input id="playlist-title" name="title" type="text" th:value="${playlist.title}"
+                               required maxlength="255" autocomplete="off"
+                               th:attr="aria-invalid=${error != null}">
+                        <label for="playlist-title"
+                               th:classappend="${playlist.title != null and !playlist.title.isEmpty()} ? 'active' : ''">Название<span class="required-mark">*</span></label>
+                    </div>
+                </div>
+                <div class="page-actions playlist-modal-actions">
+                    <button type="submit" class="btn">Добавить</button>
+                    <button type="button" id="playlist-add-cancel" class="btn btn-flat">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

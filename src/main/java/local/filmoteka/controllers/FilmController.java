@@ -8,6 +8,7 @@ import local.filmoteka.repositories.DiskRentRepository;
 import local.filmoteka.repositories.FilmDiskRepository;
 import local.filmoteka.repositories.FilmLinkRepository;
 import local.filmoteka.repositories.FilmRepository;
+import local.filmoteka.repositories.PlaylistRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -41,13 +42,17 @@ public class FilmController
 
     private final FilmLinkRepository filmLinkRepository;
 
+    private final PlaylistRepository playlistRepository;
+
     public FilmController(FilmRepository filmRepository, FilmDiskRepository filmDiskRepository,
-                          DiskRentRepository diskRentRepository, FilmLinkRepository filmLinkRepository)
+                          DiskRentRepository diskRentRepository, FilmLinkRepository filmLinkRepository,
+                          PlaylistRepository playlistRepository)
     {
         this.filmRepository = filmRepository;
         this.filmDiskRepository = filmDiskRepository;
         this.diskRentRepository = diskRentRepository;
         this.filmLinkRepository = filmLinkRepository;
+        this.playlistRepository = playlistRepository;
     }
 
     @GetMapping("/")
@@ -119,6 +124,7 @@ public class FilmController
         Film film = findFilm(id);
         model.addAttribute("film", film);
         model.addAttribute("rent", activeRent(film).orElse(null));
+        model.addAttribute("playlists", playlistRepository.findAllActiveOrderByTitle());
         return "film/view";
     }
 

@@ -3,6 +3,7 @@ package local.filmoteka.web;
 import jakarta.servlet.http.HttpServletRequest;
 import local.filmoteka.dao.Film;
 import local.filmoteka.repositories.FilmRepository;
+import local.filmoteka.repositories.PlaylistRepository;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -15,8 +16,11 @@ public class LayoutControllerAdvice {
 
     private final FilmRepository filmRepository;
 
-    public LayoutControllerAdvice(FilmRepository filmRepository) {
+    private final PlaylistRepository playlistRepository;
+
+    public LayoutControllerAdvice(FilmRepository filmRepository, PlaylistRepository playlistRepository) {
         this.filmRepository = filmRepository;
+        this.playlistRepository = playlistRepository;
     }
 
     @ModelAttribute("breadcrumbs")
@@ -37,6 +41,21 @@ public class LayoutControllerAdvice {
         }
         if (path.equals("/_import")) {
             crumbs.add(new Breadcrumb("Импорт"));
+            return crumbs;
+        }
+        if (isListsPath(path)) {
+            String playlistsUrl = request.getContextPath() + "/playlist";
+            if (path.equals("/playlist") || path.equals("/lists") || path.equals("/playlists")) {
+                crumbs.add(new Breadcrumb("Списки"));
+            } else {
+                crumbs.add(new Breadcrumb("Списки", playlistsUrl));
+                String playlistTitle = parseId(parts[2])
+                        .flatMap(playlistRepository::findById)
+                        .filter(playlist -> playlist.getDeletedAt() == null)
+                        .map(playlist -> playlist.getTitle())
+                        .orElse("Список #" + parts[2]);
+                crumbs.add(new Breadcrumb(playlistTitle));
+            }
             return crumbs;
         }
 
@@ -87,7 +106,16 @@ public class LayoutControllerAdvice {
         if (path.equals("/search")) {
             return "search";
         }
+        if (isListsPath(path)) {
+            return "lists";
+        }
         return "films";
+    }
+
+    private boolean isListsPath(String path) {
+        return path.equals("/playlist") || path.startsWith("/playlist/")
+                || path.equals("/lists") || path.startsWith("/lists/")
+                || path.equals("/playlists") || path.startsWith("/playlists/");
     }
 
     private String labelForSuffix(String suffix) {

@@ -458,6 +458,197 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('playlist-add-modal');
+    if (!modalEl || typeof M === 'undefined' || !M.Modal) {
+        return;
+    }
+
+    const form = document.getElementById('playlist-add-form');
+    const titleInput = document.getElementById('playlist-title');
+    const openButton = document.getElementById('playlist-add-open');
+    const cancelButton = document.getElementById('playlist-add-cancel');
+    const label = titleInput ? titleInput.nextElementSibling : null;
+
+    function updateLabel() {
+        if (label && titleInput) {
+            label.classList.toggle('active', titleInput.value.length > 0);
+        }
+    }
+
+    function resetForm() {
+        form.reset();
+        if (titleInput) {
+            titleInput.value = '';
+        }
+        updateLabel();
+    }
+
+    const modal = M.Modal.init(modalEl, {
+        onOpenEnd: function () {
+            updateLabel();
+            if (titleInput) {
+                titleInput.focus();
+            }
+        },
+        onCloseStart: function () {
+            resetForm();
+        },
+        onCloseEnd: function () {
+            if (openButton) {
+                openButton.focus();
+            }
+        }
+    });
+
+    openButton.addEventListener('click', function () {
+        resetForm();
+        modal.open();
+    });
+
+    cancelButton.addEventListener('click', function () {
+        resetForm();
+        modal.close();
+    });
+
+    titleInput.addEventListener('input', updateLabel);
+
+    if (modalEl.getAttribute('data-open-on-load') === 'true') {
+        modal.open();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const toast = document.body ? document.body.getAttribute('data-toast') : null;
+    if (toast && typeof M !== 'undefined' && M.toast) {
+        const message = document.createElement('div');
+        message.textContent = toast;
+        M.toast({ html: message.innerHTML, classes: 'app-toast', displayLength: 2600 });
+        document.body.removeAttribute('data-toast');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('film-add-to-list-modal');
+    if (!modalEl || typeof M === 'undefined' || !M.Modal) {
+        return;
+    }
+
+    const openButton = document.getElementById('film-add-to-list-open');
+    const menuTrigger = document.querySelector('.film-detail-header .film-actions-trigger');
+    const cancelButton = document.getElementById('film-add-to-list-cancel');
+
+    const modal = M.Modal.init(modalEl, {
+        onOpenEnd: function () {
+            const firstAction = modalEl.querySelector('.playlist-select-item, #film-add-to-list-cancel');
+            if (firstAction) {
+                firstAction.focus();
+            }
+        },
+        onCloseEnd: function () {
+            if (menuTrigger) {
+                menuTrigger.focus();
+            }
+        }
+    });
+
+    if (openButton) {
+        openButton.addEventListener('click', function () {
+            if (menuTrigger && typeof M.Dropdown !== 'undefined') {
+                const dropdown = M.Dropdown.getInstance(menuTrigger);
+                if (dropdown && dropdown.isOpen) {
+                    dropdown.close();
+                }
+            }
+            modal.open();
+        });
+    }
+
+    if (cancelButton) {
+        cancelButton.addEventListener('click', function () {
+            modal.close();
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('playlist-edit-modal');
+    if (!modalEl || typeof M === 'undefined' || !M.Modal) {
+        return;
+    }
+
+    const form = document.getElementById('playlist-edit-form');
+    const titleInput = document.getElementById('playlist-edit-title');
+    const openButton = document.getElementById('playlist-edit-open');
+    const menuTrigger = document.getElementById('playlist-menu-trigger');
+    const cancelButton = document.getElementById('playlist-edit-cancel');
+    const label = titleInput ? titleInput.nextElementSibling : null;
+    const initialTitle = form ? (form.getAttribute('data-initial-title') || '') : '';
+    let openingFromServerError = modalEl.getAttribute('data-open-on-load') === 'true';
+
+    function updateLabel() {
+        if (label && titleInput) {
+            label.classList.toggle('active', titleInput.value.length > 0);
+        }
+    }
+
+    function restoreTitle() {
+        if (titleInput) {
+            titleInput.value = initialTitle;
+        }
+        updateLabel();
+    }
+
+    const modal = M.Modal.init(modalEl, {
+        onOpenEnd: function () {
+            if (openingFromServerError) {
+                openingFromServerError = false;
+            } else {
+                restoreTitle();
+            }
+            updateLabel();
+            if (titleInput) {
+                titleInput.focus();
+            }
+        },
+        onCloseStart: function () {
+            restoreTitle();
+        },
+        onCloseEnd: function () {
+            if (menuTrigger) {
+                menuTrigger.focus();
+            }
+        }
+    });
+
+    if (openButton) {
+        openButton.addEventListener('click', function () {
+            if (menuTrigger && typeof M.Dropdown !== 'undefined') {
+                const dropdown = M.Dropdown.getInstance(menuTrigger);
+                if (dropdown && dropdown.isOpen) {
+                    dropdown.close();
+                }
+            }
+            modal.open();
+        });
+    }
+
+    if (cancelButton) {
+        cancelButton.addEventListener('click', function () {
+            restoreTitle();
+            modal.close();
+        });
+    }
+
+    if (titleInput) {
+        titleInput.addEventListener('input', updateLabel);
+    }
+
+    if (openingFromServerError) {
+        modal.open();
+    }
+});
+
 function disableRootContainer() {
     let rootEl = document.querySelector("#root");
     rootEl.classList.remove("container");
